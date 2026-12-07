@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import com.mnzaroo.globalradio.data.AppDatabase
+import com.mnzaroo.globalradio.data.PodcastApi
 import com.mnzaroo.globalradio.data.RadioBrowserApi
 import com.mnzaroo.globalradio.data.StationRepository
 import com.mnzaroo.globalradio.playback.AudioEffects
@@ -36,9 +37,13 @@ class AppContainer(context: Context) {
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    private val database = Room.databaseBuilder(context, AppDatabase::class.java, "radio.db").build()
+    private val database = Room.databaseBuilder(context, AppDatabase::class.java, "radio.db")
+        .fallbackToDestructiveMigration()
+        .build()
 
+    val settings = AppSettings(context)
     val repo = StationRepository(RadioBrowserApi(client), database.stationDao())
+    val podcasts = PodcastApi(client)
     val player = PlayerConnection(context, repo, scope)
     val sleep = SleepTimer(scope) { player.pause() }
     val recorder = StreamRecorder(context, client, scope)

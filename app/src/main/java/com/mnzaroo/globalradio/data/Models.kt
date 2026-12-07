@@ -21,6 +21,8 @@ data class Station(
     val isFavorite: Boolean = false,
     val favoritedAt: Long = 0,
     val lastPlayedAt: Long = 0,
+    /** Preset (memory) number 1..99 for favourites; 0 = none. */
+    val presetSlot: Int = 0,
 ) {
     val subtitle: String
         get() = listOfNotNull(
@@ -77,3 +79,43 @@ data class ApiTag(
     val name: String = "",
     val stationcount: Int = 0,
 )
+
+// --- Podcasts (iTunes Search API + RSS) ----------------------------------------------------
+
+data class Podcast(
+    val id: String,
+    val name: String,
+    val artist: String,
+    val artworkUrl: String,
+    val feedUrl: String,
+)
+
+data class Episode(
+    val title: String,
+    val audioUrl: String,
+    val published: String,
+    val duration: String,
+    val artworkUrl: String,
+)
+
+@Serializable
+data class ItunesResponse(val results: List<ItunesPodcast> = emptyList())
+
+@Serializable
+data class ItunesPodcast(
+    val collectionId: Long = 0,
+    val collectionName: String = "",
+    val artistName: String = "",
+    val artworkUrl600: String = "",
+    val artworkUrl100: String = "",
+    val feedUrl: String = "",
+)
+
+@Serializable
+data class ChartResponse(val feed: ChartFeed = ChartFeed())
+
+@Serializable
+data class ChartFeed(val results: List<ChartItem> = emptyList())
+
+@Serializable
+data class ChartItem(val id: String = "")

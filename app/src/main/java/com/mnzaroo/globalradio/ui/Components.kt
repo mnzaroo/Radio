@@ -71,6 +71,7 @@ fun StationRow(
     onClick: () -> Unit,
     onFavorite: () -> Unit,
     modifier: Modifier = Modifier,
+    preset: Int = 0,
 ) {
     ListItem(
         modifier = modifier.clickable(onClick = onClick),
@@ -85,7 +86,7 @@ fun StationRow(
         },
         supportingContent = {
             Text(
-                listOf(station.subtitle, station.quality).filter { it.isNotBlank() }.joinToString(" · "),
+                listOf(if (preset > 0) "P$preset" else "", station.subtitle, station.quality).filter { it.isNotBlank() }.joinToString(" · "),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

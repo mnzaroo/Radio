@@ -10,8 +10,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface StationDao {
-    @Query("SELECT * FROM stations WHERE isFavorite = 1 ORDER BY favoritedAt DESC")
+    @Query("SELECT * FROM stations WHERE isFavorite = 1 ORDER BY presetSlot ASC, favoritedAt ASC")
     fun favorites(): Flow<List<Station>>
+
+    @Query("SELECT * FROM stations WHERE isFavorite = 1")
+    suspend fun favoritesOnce(): List<Station>
 
     @Query("SELECT * FROM stations WHERE isCustom = 1 ORDER BY name COLLATE NOCASE")
     fun custom(): Flow<List<Station>>
@@ -32,7 +35,7 @@ interface StationDao {
     suspend fun delete(station: Station)
 }
 
-@Database(entities = [Station::class], version = 1, exportSchema = false)
+@Database(entities = [Station::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun stationDao(): StationDao
 }
